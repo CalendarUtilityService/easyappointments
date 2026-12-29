@@ -270,7 +270,11 @@ class Scheducal_client
         curl_setopt($ch, CURLOPT_URL, $url);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 5);  // 5 seconds to establish connection
-        curl_setopt($ch, CURLOPT_TIMEOUT, 10);         // 10 seconds total for the request
+        // 30 seconds total. A create waits for Microsoft Graph to make the event, which has taken
+        // 12 s on a cold start. Giving up sooner does not stop the invite: ScheduCal still sends
+        // it, but the appointment id never comes back, so the next save of that appointment
+        // creates a second invite instead of updating the first.
+        curl_setopt($ch, CURLOPT_TIMEOUT, 30);
         curl_setopt($ch, CURLOPT_HTTPHEADER, [
             'Content-Type: application/json',
         ]);
